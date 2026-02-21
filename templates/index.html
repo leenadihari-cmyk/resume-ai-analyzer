@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeAI — Intelligent Resume Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- NOISE OVERLAY -->
+<div class="noise"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">
+    <span class="logo-icon">◈</span>
+    <span class="logo-text">ResumeAI</span>
+  </div>
+  <div class="nav-links">
+    <a href="#analyzer">Analyzer</a>
+    <a href="#features">Features</a>
+    <span class="nav-badge">BETA</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span class="dot pulse"></span>
+      AI-Powered Career Intelligence
+    </div>
+    <h1 class="hero-title">
+      Beat the<br>
+      <span class="gradient-text">ATS System.</span><br>
+      Land the Job.
+    </h1>
+    <p class="hero-subtitle">
+      Upload your resume and job description. Get instant ATS score,
+      section-wise analysis, skill gap detection, and AI-powered rewrite suggestions.
+    </p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">4x</span>
+        <span class="stat-label">More Analysis Points</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-num">6</span>
+        <span class="stat-label">Skill Categories</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-num">100%</span>
+        <span class="stat-label">Free to Use</span>
+      </div>
+    </div>
+    <a href="#analyzer" class="cta-btn">
+      Start Analyzing
+      <span class="btn-arrow">→</span>
+    </a>
+  </div>
+  <div class="hero-visual">
+    <div class="floating-card card-1">
+      <div class="fc-label">ATS Score</div>
+      <div class="fc-val">87<span>%</span></div>
+      <div class="fc-bar"><div class="fc-fill" style="width:87%"></div></div>
+    </div>
+    <div class="floating-card card-2">
+      <div class="fc-label">Skills Matched</div>
+      <div class="fc-chips">
+        <span class="chip matched">Python</span>
+        <span class="chip matched">PyTorch</span>
+        <span class="chip missing">AWS</span>
+      </div>
+    </div>
+    <div class="floating-card card-3">
+      <div class="fc-label">Top Role Match</div>
+      <div class="fc-role">ML Engineer <span class="role-pct">92%</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ANALYZER SECTION -->
+<section class="analyzer-section" id="analyzer">
+  <div class="section-header">
+    <span class="section-tag">◈ ANALYZER</span>
+    <h2>Paste or Upload Your Resume</h2>
+    <p>We'll compare it against the job description using NLP + BERT-inspired scoring</p>
+  </div>
+
+  <div class="analyzer-grid">
+    <!-- LEFT: INPUT -->
+    <div class="input-panel">
+      <!-- Upload -->
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon">⬆</div>
+        <p class="upload-title">Drop your resume here</p>
+        <p class="upload-sub">Supports PDF, TXT</p>
+        <input type="file" id="resumeFile" accept=".pdf,.txt" hidden>
+        <button class="upload-btn" onclick="document.getElementById('resumeFile').click()">
+          Choose File
+        </button>
+        <div class="upload-status" id="uploadStatus"></div>
+      </div>
+
+      <div class="divider-or"><span>or paste text</span></div>
+
+      <div class="input-group">
+        <label class="input-label">Resume Text</label>
+        <textarea id="resumeText" class="textarea" placeholder="Paste your full resume here...
+Include: contact info, skills, experience, education, projects..." rows="10"></textarea>
+      </div>
+
+      <div class="input-group mt-20">
+        <label class="input-label">Job Description</label>
+        <textarea id="jobDescription" class="textarea" placeholder="Paste the complete job description here...
+Include: requirements, responsibilities, qualifications..." rows="10"></textarea>
+      </div>
+
+      <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">
+        <span class="btn-text">Analyze Resume</span>
+        <span class="btn-loader hidden" id="btnLoader">◌ Analyzing...</span>
+        <span class="btn-icon">⚡</span>
+      </button>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div class="results-panel" id="resultsPanel">
+      <div class="results-placeholder" id="resultsPlaceholder">
+        <div class="placeholder-icon">◈</div>
+        <p>Results will appear here after analysis</p>
+        <p class="placeholder-sub">Fill in your resume and job description, then click Analyze</p>
+      </div>
+
+      <!-- RESULTS (hidden initially) -->
+      <div class="results-content hidden" id="resultsContent">
+        
+        <!-- SCORE RING -->
+        <div class="score-hero">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="52"/>
+              <circle class="ring-fill" id="scoreRingFill" cx="60" cy="60" r="52"
+                stroke-dasharray="326.7"
+                stroke-dashoffset="326.7"/>
+            </svg>
+            <div class="score-text">
+              <span class="score-num" id="overallScore">0</span>
+              <span class="score-pct">%</span>
+              <span class="score-label">Match Score</span>
+            </div>
+          </div>
+          <div class="score-breakdown">
+            <div class="sb-item">
+              <span class="sb-label">ATS Score</span>
+              <div class="sb-bar-wrap">
+                <div class="sb-bar" id="atsBar"></div>
+              </div>
+              <span class="sb-val" id="atsScore">—</span>
+            </div>
+            <div class="sb-item">
+              <span class="sb-label">Skills Match</span>
+              <div class="sb-bar-wrap">
+                <div class="sb-bar" id="skillBar"></div>
+              </div>
+              <span class="sb-val" id="skillScore">—</span>
+            </div>
+            <div class="sb-item">
+              <span class="sb-label">Experience</span>
+              <div class="sb-bar-wrap">
+                <div class="sb-bar" id="expBar"></div>
+              </div>
+              <span class="sb-val" id="expScore">—</span>
+            </div>
+            <div class="sb-item">
+              <span class="sb-label">Education</span>
+              <div class="sb-bar-wrap">
+                <div class="sb-bar" id="eduBar"></div>
+              </div>
+              <span class="sb-val" id="eduScore">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+          <button class="tab active" data-tab="skills">Skills Gap</button>
+          <button class="tab" data-tab="ats">ATS Check</button>
+          <button class="tab" data-tab="courses">Learn Skills</button>
+          <button class="tab" data-tab="suggestions">Suggestions</button>
+          <button class="tab" data-tab="roles">Role Fit</button>
+        </div>
+
+        <!-- SKILLS TAB -->
+        <div class="tab-content active" id="tab-skills">
+          <div class="skills-summary">
+            <div class="skill-stat matched-stat">
+              <span id="matchedCount">0</span>
+              <label>Matched</label>
+            </div>
+            <div class="skill-stat missing-stat">
+              <span id="missingCount">0</span>
+              <label>Missing</label>
+            </div>
+          </div>
+          <div id="skillsGrid"></div>
+        </div>
+
+        <!-- ATS TAB -->
+        <div class="tab-content hidden" id="tab-ats">
+          <div class="ats-header">
+            <div class="ats-score-badge" id="atsBadge">
+              <span id="atsScoreDisplay">—</span>
+              <label>ATS Score</label>
+            </div>
+            <p class="ats-info">ATS (Applicant Tracking System) scans your resume before a human sees it. Passing ATS is critical.</p>
+          </div>
+          <div id="atsChecklist"></div>
+        </div>
+
+        <!-- COURSES TAB -->
+        <div class="tab-content hidden" id="tab-courses">
+          <p class="tab-intro">Based on missing skills, here are recommended courses to boost your profile:</p>
+          <div id="coursesList"></div>
+        </div>
+
+        <!-- SUGGESTIONS TAB -->
+        <div class="tab-content hidden" id="tab-suggestions">
+          <p class="tab-intro">Actionable improvements to increase your match score:</p>
+          <div id="suggestionsList"></div>
+        </div>
+
+        <!-- ROLES TAB -->
+        <div class="tab-content hidden" id="tab-roles">
+          <p class="tab-intro">Based on your resume skills, here are the roles you're best suited for:</p>
+          <div id="rolesList"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-header">
+    <span class="section-tag">◈ FEATURES</span>
+    <h2>What Makes This Different</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feat-icon">⚙</div>
+      <h3>ATS Simulation</h3>
+      <p>Mimics how real Applicant Tracking Systems parse and score your resume before it reaches a human recruiter.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">◎</div>
+      <h3>Section-wise Scoring</h3>
+      <p>Separate scores for Skills, Experience, Education, and Projects — not just one vague overall number.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">⬆</div>
+      <h3>Skill Gap + Courses</h3>
+      <p>Identifies exactly which skills you're missing and recommends specific courses with direct links.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">◈</div>
+      <h3>Role Predictor</h3>
+      <p>Analyzes your skill set to predict which job roles you're best qualified for — even without a JD.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-logo">
+    <span class="logo-icon">◈</span> ResumeAI
+  </div>
+  <p class="footer-sub">Built with Python · Flask · NLP · No Data Stored</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
